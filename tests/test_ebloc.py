@@ -14,6 +14,7 @@ from yarl import URL
 
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.helpers import entity_registry as er
+from homeassistant.setup import async_setup_component
 
 DOMAIN = "e_bloc"
 BASE = "https://www.e-bloc.ro"
@@ -274,3 +275,14 @@ async def test_diagnostics_hide_personal_data(hass, server):
     for secret in ("u@x.ro", "good", "ABC", "Nume", '"111"'):
         assert secret not in text
     assert "1522000" in text
+
+
+@pytest.mark.parametrize("image", ["icon.png", "dark_icon.png", "icon@2x.png", "dark_icon@2x.png", "logo.png", "dark_logo.png"])
+async def test_brand_images_are_served(hass, hass_client, image):
+    """Imaginile vin din `brand/`, fără apel către serverul public."""
+    assert await async_setup_component(hass, "brands", {})
+    response = await (await hass_client()).get(f"/api/brands/integration/{DOMAIN}/{image}")
+    assert response.status == 200
+    body = await response.read()
+    assert body.startswith(b"\x89PNG")
+    assert body[25] == 6  # RGBA: fundal transparent
