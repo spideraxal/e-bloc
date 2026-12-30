@@ -34,39 +34,39 @@ Integrarea **E-bloc.ro** permite utilizatorilor să afișeze și să monitorizez
   - `Data citire` – Data ultimei citiri.
   - `ID contor` – Identificatorul unic al contorului.
 
-### 💳 **Senzor Plăți și Chitanțe (`Plăți și chitanțe`)**
-- Afișează informațiile despre plățile efectuate.
+### 💰 **Senzor Sold (`Sold de plată`)**
+- Restanța ca valoare numerică în RON, pentru grafice și automatizări. O valoare negativă înseamnă avans.
+
+### 💳 **Senzori Arhivă plăți (`Arhivă plăți YYYY`, câte unul per an)**
+- Starea este numărul de chitanțe din anul respectiv (regularizările interne de 0 RON nu sunt numărate).
 - **Atribute disponibile:**
-  - `Număr total de chitanțe` – Numărul total de plăți înregistrate.
-  - Detalii pentru fiecare chitanță:
-    - `Chitanță` – Numărul chitanței.
-    - `Data` – Data plății.
-    - `Sumă plătită` – Suma achitată (în RON).
+  - `Număr chitanțe` și `Total plătit`.
+  - Pentru fiecare înregistrare: `Chitanță`, `Luna`, `Data`, `Sumă plătită`, `Descriere`.
+- Senzorul pentru un an nou apare automat la prima plată, fără repornire.
 
 ---
 
 ## 🛠️ Configurare
 
-### 1️⃣ Instalare
-### 💡 Instalare prin HACS:
-1. Adaugă [depozitul personalizat](https://github.com/spideraxal/e-bloc) în HACS. 🛠️
-2. Caută integrarea **Integrare pentru e-bloc.ro** și instaleaz-o. ✅
-3. Repornește Home Assistant și configurează integrarea. 🔄
+### 1️⃣ Instalare prin HACS
+1. Adaugă `https://github.com/spideraxal/e-bloc` ca depozit personalizat, de tip **Integration**.
+2. Caută **E-bloc.ro**, descarcă integrarea și repornește Home Assistant.
 
-### ✋ Instalare manuală:
-1. Clonează sau descarcă [depozitul GitHub](https://github.com/spideraxal/e-bloc). 📂
-2. Copiază folderul `custom_components/e-bloc` în directorul `custom_components` al Home Assistant. 🗂️
-3. Repornește Home Assistant și configurează integrarea. 🔧
-
----
+**Manual:** copiază `custom_components/e_bloc` în directorul `custom_components` al Home Assistant și repornește.
 
 ### 2️⃣ Adăugare în Home Assistant
-1. Mergeți la **Settings** > **Devices & Services** > **Add Integration**.
-2. Căutați `E-bloc.ro` și completați datele de autentificare:
-   - **Utilizator**: Email-ul asociat contului E-bloc.ro.
-   - **Parolă**: Parola contului.
-   - **ID Asociație**: ID-ul asociației de locatari (găsit în contul E-bloc.ro).
-   - **ID Apartament**: ID-ul apartamentului (disponibil în contul E-bloc.ro).
+1. Mergi la **Settings** > **Devices & Services** > **Add Integration** și caută `E-bloc.ro`.
+2. Introdu e-mailul și parola contului. Apartamentele și contoarele sunt găsite automat.
+
+Pentru mai multe apartamente, adaugă integrarea încă o dată pentru fiecare. Conturile cu autentificare în doi pași nu sunt suportate.
+
+### ⬆️ Actualizare de la 2.x
+Domeniul s-a schimbat din `e-bloc` în `e_bloc`, deci integrarea trebuie configurată din nou:
+1. Șterge integrarea E-bloc.ro din **Devices & Services**.
+2. Șterge E-bloc.ro din HACS și repornește Home Assistant.
+3. Instalează versiunea nouă și adaugă integrarea ca mai sus.
+
+`entity_id`-urile rămân aceleași (`sensor.e_bloc_ro_...`) dacă vechea integrare este ștearsă înainte.
 
 ---
 
@@ -102,32 +102,39 @@ Data citire: 2026-03-05
 ID contor: 723
 ```
 
-**Plăți și Chitanțe:**
+**Arhivă plăți 2024:**
 ```yaml
-Număr total de chitanțe: 2
+Număr chitanțe: 2
 
-Chitanță: 43XXXXXXXXXX
-Data: 2024-11-27
-Sumă plătită: 262.51 RON
+Chitanță 1: 43XXXXXXXXXX
+Luna 1: 2024-11
+Data 1: 2024-11-27
+Sumă plătită 1: 262.51 RON
 
-Chitanță: 43XXXXXXXXXX
-Data: 2024-10-30
-Sumă plătită: 213.60 RON
+Chitanță 2: 43XXXXXXXXXX
+Luna 2: 2024-10
+Data 2: 2024-10-30
+Sumă plătită 2: 213.60 RON
+
+Total plătit: 476.11 RON
 ```
 
 ---
 
 ## 🔄 Actualizări
-Integrarea se actualizează automat la fiecare 5 minute pentru a sincroniza cele mai recente date de pe platforma E-bloc.ro. Sesiunile expirate sunt detectate automat și re-autentificate fără intervenție.
+Datele se actualizează implicit la fiecare oră. Intervalul se schimbă din **Opțiuni** (300–86400 secunde) și se aplică imediat.
+
+- Dacă e-bloc.ro nu răspunde, senzorii devin `unavailable`, iar integrarea reîncearcă după 5 minute.
+- Dacă parola nu mai este acceptată, Home Assistant cere parola nouă.
+- **Descarcă diagnosticarea** din pagina integrării oferă răspunsurile brute ale site-ului, fără date personale.
 
 ---
 
-## 🐛 Rezolvări și îmbunătățiri recente
-- **Senzori individuali per contor** – Fiecare contor (ex. „AR buc.", „AR baie") are propriul senzor în Home Assistant.
-- **Luna dinamică** – Indexurile sunt preluate pentru luna curentă, nu una fixată.
-- **Protecție la răspunsuri `null`** – API-ul e-bloc.ro poate returna `null` pentru anumite endpoint-uri; acum este tratat corect.
-- **Re-autentificare automată** – Dacă sesiunea expiră, integrarea se re-autentifică automat.
-- **Curățare sesiune HTTP** – La dezinstalare, sesiunea este închisă corect.
+## 🧪 Dezvoltare
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements_test.txt
+.venv/bin/python -m pytest
+```
 
 ---
 

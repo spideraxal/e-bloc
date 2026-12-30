@@ -13,7 +13,7 @@ Pentru a activa logarea detaliată pentru integrarea ta personalizată, editeaz�
 logger:
   default: warning
   logs:
-    custom_components.e-bloc: debug
+    custom_components.e_bloc: debug
     homeassistant.const: critical
     homeassistant.loader: critical
     homeassistant.helpers.frame: critical
@@ -32,7 +32,7 @@ Logurile se află, de obicei, în fișierul `home-assistant.log`, în directorul
 ### Filtrarea logurilor
 Pentru a găsi rapid informațiile relevante despre integrarea ta, poți folosi comanda:
 ```bash
-grep 'custom_components.e-bloc' home-assistant.log
+grep 'custom_components.e_bloc' home-assistant.log
 ```
 
 ---

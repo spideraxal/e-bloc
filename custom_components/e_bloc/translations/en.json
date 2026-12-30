@@ -1,0 +1,68 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Connect to e-bloc.ro",
+                "description": "Enter your account details. Apartments and meters are found automatically.",
+                "data": {
+                    "username": "Email / username",
+                    "password": "Password"
+                }
+            },
+            "apartment": {
+                "title": "Choose the apartment",
+                "data": {
+                    "apartment": "Apartment"
+                }
+            },
+            "manual": {
+                "title": "Enter the IDs manually",
+                "description": "Sign-in worked, but the apartment list could not be read. The IDs are in the site's home-ap-cur cookie, in the form association_apartment.",
+                "data": {
+                    "id_asoc": "Association ID",
+                    "id_ap": "Apartment ID"
+                }
+            },
+            "reconfigure": {
+                "title": "Reconfigure e-bloc.ro",
+                "description": "Update the account details for the same apartment.",
+                "data": {
+                    "username": "Email / username",
+                    "password": "Password"
+                }
+            },
+            "reauth_confirm": {
+                "title": "Sign in to e-bloc.ro",
+                "description": "e-bloc.ro rejected the details for {username}. Enter the current password.",
+                "data": {
+                    "password": "Password"
+                }
+            }
+        },
+        "error": {
+            "invalid_auth": "Sign-in failed. Check the username and password.",
+            "cannot_connect": "Could not reach e-bloc.ro. Try again later.",
+            "two_factor": "The account uses two-step sign-in, which is not supported.",
+            "wrong_account": "This account has no access to the configured apartment.",
+            "no_data": "e-bloc.ro has no data for these IDs."
+        },
+        "abort": {
+            "already_configured": "The apartment is already configured.",
+            "reconfigure_successful": "Reconfigured successfully.",
+            "reauth_successful": "Signed in again successfully."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "E-bloc.ro options",
+                "data": {
+                    "scan_interval": "Update interval (seconds)"
+                },
+                "data_description": {
+                    "scan_interval": "Between 300 and 86400 seconds. The data changes a few times a month, so one hour is enough."
+                }
+            }
+        }
+    }
+}

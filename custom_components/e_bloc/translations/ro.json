@@ -1,0 +1,68 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Conectare la e-bloc.ro",
+                "description": "Introdu datele contului. Apartamentele și contoarele sunt găsite automat.",
+                "data": {
+                    "username": "E-mail / Utilizator",
+                    "password": "Parolă"
+                }
+            },
+            "apartment": {
+                "title": "Alege apartamentul",
+                "data": {
+                    "apartment": "Apartament"
+                }
+            },
+            "manual": {
+                "title": "Introdu ID-urile manual",
+                "description": "Autentificarea a reușit, dar lista de apartamente nu a putut fi citită. Găsești ID-urile în cookie-ul home-ap-cur al site-ului, în forma asociație_apartament.",
+                "data": {
+                    "id_asoc": "ID asociație",
+                    "id_ap": "ID apartament"
+                }
+            },
+            "reconfigure": {
+                "title": "Reconfigurează e-bloc.ro",
+                "description": "Actualizează datele de conectare pentru același apartament.",
+                "data": {
+                    "username": "E-mail / Utilizator",
+                    "password": "Parolă"
+                }
+            },
+            "reauth_confirm": {
+                "title": "Autentificare e-bloc.ro",
+                "description": "e-bloc.ro a respins datele pentru {username}. Introdu parola actuală.",
+                "data": {
+                    "password": "Parolă"
+                }
+            }
+        },
+        "error": {
+            "invalid_auth": "Autentificare eșuată. Verifică utilizatorul și parola.",
+            "cannot_connect": "Nu s-a putut contacta e-bloc.ro. Încearcă din nou mai târziu.",
+            "two_factor": "Contul folosește autentificare în doi pași, care nu este suportată.",
+            "wrong_account": "Acest cont nu are acces la apartamentul configurat.",
+            "no_data": "e-bloc.ro nu are date pentru aceste ID-uri."
+        },
+        "abort": {
+            "already_configured": "Apartamentul este deja configurat.",
+            "reconfigure_successful": "Reconfigurare reușită.",
+            "reauth_successful": "Re-autentificare reușită."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Opțiuni e-bloc.ro",
+                "data": {
+                    "scan_interval": "Interval actualizare (secunde)"
+                },
+                "data_description": {
+                    "scan_interval": "Între 300 și 86400 secunde. Datele se schimbă de câteva ori pe lună, deci o oră este suficient."
+                }
+            }
+        }
+    }
+}

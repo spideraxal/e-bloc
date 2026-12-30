@@ -2,5 +2,5 @@
     "name": "E-bloc.ro",
     "render_readme": true,
     "country": ["RO"],
-    "homeassistant": "2024.11.0"
+    "homeassistant": "2025.8.0"
 }
