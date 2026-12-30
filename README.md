@@ -31,7 +31,7 @@ Integrarea **E-bloc.ro** permite utilizatorilor să afișeze și să monitorizez
   - `Titlu` – Denumirea contorului (ex. „AR buc.", „AR baie").
   - `Index vechi` – Indexul precedent (în mc).
   - `Index nou` – Indexul curent (în mc).
-  - `Data citire` – Data ultimei citiri.
+  - `Luna index` – Luna pentru care este afișat indexul.
   - `ID contor` – Identificatorul unic al contorului.
 
 ### 💰 **Senzor Sold (`Sold de plată`)**
@@ -89,7 +89,7 @@ Contor trimis: Nu
 Titlu: AR buc.
 Index vechi: 1481 mc
 Index nou: 1484 mc
-Data citire: 2026-03-05
+Luna index: 2026-02
 ID contor: 721
 ```
 
@@ -98,7 +98,7 @@ ID contor: 721
 Titlu: AR baie
 Index vechi: 885 mc
 Index nou: 887 mc
-Data citire: 2026-03-05
+Luna index: 2026-02
 ID contor: 723
 ```
 

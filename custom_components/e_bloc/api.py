@@ -105,8 +105,9 @@ class EBlocClient:
         data = await self._post_ajax(
             URL_INDEX, {"pIdAsoc": self._id_asoc, "pLuna": month, "pIdAp": "-1"}
         )
+        # Câmpul `data` din răspuns este data curentă, nu data citirii
         return {
-            str(meter["id_contor"]): meter
+            str(meter["id_contor"]): {**meter, "luna": month}
             for meter in data.values()
             if isinstance(meter, dict)
             and str(meter.get("id_contor") or "0") != "0"
@@ -186,6 +187,18 @@ class EBlocClient:
                 return await response.text()
         except (ClientError, TimeoutError, ValueError) as err:
             raise EBlocConnectionError(f"Eroare la accesarea {url}: {err}") from err
+
+
+def parse_index(value: Any) -> float | None:
+    """Convertește indexul din litri în m³; gol, 0 sau negativ înseamnă nesetat."""
+    try:
+        liters = float(value)
+    except (TypeError, ValueError):
+        return None
+    if liters <= 0:
+        return None
+    cubic_meters = liters / 1000
+    return int(cubic_meters) if cubic_meters.is_integer() else cubic_meters
 
 
 def _is_nologin(data: Any) -> bool:

@@ -13,7 +13,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import EBlocAuthError, EBlocClient, EBlocConnectionError
+from .api import EBlocAuthError, EBlocClient, EBlocConnectionError, parse_index
 from .const import CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN, RETRY_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
@@ -53,12 +53,10 @@ class EBlocCoordinator(DataUpdateCoordinator[EBlocData]):
 
     async def _async_update_data(self) -> EBlocData:
         """Citește toate datele; orice eșec face actualizarea să eșueze explicit."""
-        # Indexurile se transmit la începutul lunii pentru luna precedentă
-        last_month = dt_util.now().replace(day=1) - timedelta(days=1)
         try:
             data = EBlocData(
                 home=await self._client.async_get_home(),
-                meters=await self._client.async_get_meters(last_month.strftime("%Y-%m")),
+                meters=await self._async_get_meters(),
                 receipts=await self._client.async_get_receipts(),
             )
         except EBlocAuthError as err:
@@ -71,3 +69,24 @@ class EBlocCoordinator(DataUpdateCoordinator[EBlocData]):
 
         self.update_interval = self._normal_interval
         return data
+
+    async def _async_get_meters(self) -> dict[str, dict[str, Any]]:
+        """Ultimul index cunoscut al fiecărui contor.
+
+        Indexurile se transmit la începutul lunii pentru luna precedentă. Până
+        atunci site-ul nu are valori pentru ea, deci folosim luna dinainte.
+        """
+        last_month = dt_util.now().replace(day=1) - timedelta(days=1)
+        latest = await self._client.async_get_meters(last_month.strftime("%Y-%m"))
+        with_index = {
+            key: meter
+            for key, meter in latest.items()
+            if parse_index(meter.get("index_nou")) is not None
+            or parse_index(meter.get("index_vechi")) is not None
+        }
+        if with_index and len(with_index) == len(latest):
+            return latest
+
+        month_before = last_month.replace(day=1) - timedelta(days=1)
+        previous = await self._client.async_get_meters(month_before.strftime("%Y-%m"))
+        return {**latest, **previous, **with_index}

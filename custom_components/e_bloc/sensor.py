@@ -15,6 +15,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .api import parse_index
 from .const import DOMAIN, URL_BASE
 from .coordinator import EBlocConfigEntry, EBlocCoordinator
 
@@ -140,8 +141,8 @@ class EBlocContorSensor(EBlocEntity):
     @property
     def native_value(self) -> float | None:
         """Indexul nou sau, dacă nu a fost încă citit, cel vechi."""
-        new = _parse_index(self._meter.get("index_nou"))
-        return new if new is not None else _parse_index(self._meter.get("index_vechi"))
+        new = parse_index(self._meter.get("index_nou"))
+        return new if new is not None else parse_index(self._meter.get("index_vechi"))
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -151,7 +152,7 @@ class EBlocContorSensor(EBlocEntity):
             "Titlu": data.get("titlu") or UNKNOWN,
             "Index vechi": _format_index(data.get("index_vechi")),
             "Index nou": _format_index(data.get("index_nou")),
-            "Data citire": data.get("data") or UNKNOWN,
+            "Luna index": data.get("luna") or UNKNOWN,
             "ID contor": data.get("id_contor") or UNKNOWN,
         }
 
@@ -210,21 +211,9 @@ def _format_money(value: Any) -> str:
     return UNKNOWN if bani is None else f"{bani / 100:.2f} RON"
 
 
-def _parse_index(value: Any) -> float | None:
-    """Convertește indexul din litri în m³; 0 sau gol înseamnă necitit."""
-    try:
-        liters = float(value)
-    except (TypeError, ValueError):
-        return None
-    if not liters:
-        return None
-    cubic_meters = liters / 1000
-    return int(cubic_meters) if cubic_meters.is_integer() else cubic_meters
-
-
 def _format_index(value: Any) -> str:
     """Formatează un index pentru atribute."""
-    index = _parse_index(value)
+    index = parse_index(value)
     return UNKNOWN if index is None else f"{index} m³"
 
 

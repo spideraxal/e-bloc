@@ -45,6 +45,7 @@ class FakeServer:
             "2": {"id_contor": "721", "titlu": "AR buc.", "index_vechi": "1519000", "index_nou": "1522000"},
             "3": {"id_contor": "723", "titlu": "AR baie", "index_vechi": "910000", "index_nou": "0"},
         }
+        self.index_by_month = {}
         self.receipts = {"1": receipt("2026-11"), "2": receipt("2026-12", " - ", "0")}
         for path in ("index.php", "ajax/AjaxGetHomeApInfo.php", "ajax/AjaxGetIndexContoare.php", "ajax/AjaxGetPlatiChitante.php"):
             mock.post(f"{BASE}/{path}", side_effect=self.handle)
@@ -68,7 +69,7 @@ class FakeServer:
             body = json.dumps(NOLOGIN)
         else:
             body = json.dumps(
-                {"AjaxGetHomeApInfo.php": self.home, "AjaxGetIndexContoare.php": self.index, "AjaxGetPlatiChitante.php": self.receipts}[name]
+                {"AjaxGetHomeApInfo.php": self.home, "AjaxGetIndexContoare.php": self.index_by_month.get(data.get("pLuna"), self.index), "AjaxGetPlatiChitante.php": self.receipts}[name]
             )
         return AiohttpClientMockResponse(method, url, status=self.status, text=body)
 
@@ -173,6 +174,38 @@ async def test_new_year_and_new_meter_appear_without_restart(hass, server, freez
     await tick(hass, freezer, 3601)
     assert state(hass, "arhiva_plati_2027") == "1"
     assert state(hass, "index_ac") == "1.5"
+
+
+@pytest.mark.parametrize(
+    "unset",
+    [
+        None,
+        [],
+        {"1": {"id_contor": "721", "titlu": "AR buc.", "index_vechi": None, "index_nou": None}},
+        {"1": {"id_contor": "721", "titlu": "AR buc.", "index_vechi": "-999999999", "index_nou": "-999999999"}},
+    ],
+)
+async def test_month_without_reading_keeps_last_index(hass, server, freezer, unset):
+    """La 1 ianuarie se cere luna decembrie, care nu are încă index."""
+    await hass.config.async_set_time_zone("Europe/Bucharest")
+    freezer.move_to("2026-12-31 23:30:00+02:00")
+    server.index_by_month["2026-12"] = unset
+    entry = await setup(hass)
+    await tick(hass, freezer, 3601)
+    assert ("AjaxGetIndexContoare.php", "2026-12") in [(n, d.get("pLuna")) for n, d in server.calls if d]
+    assert state(hass, "index_ar_buc") == "1522"
+    assert state(hass, "index_ar_baie") == "910"
+    assert hass.states.get("sensor.e_bloc_ro_index_ar_buc").attributes["Luna index"] == "2026-11"
+    await hass.config_entries.async_reload(entry.entry_id)  # și după o repornire
+    await hass.async_block_till_done()
+    assert state(hass, "index_ar_buc") == "1522"
+    server.index_by_month["2026-12"] = {
+        "1": {"id_contor": "721", "titlu": "AR buc.", "index_vechi": "1522000", "index_nou": "1526000"},
+        "2": {"id_contor": "723", "titlu": "AR baie", "index_vechi": "910000", "index_nou": "914000"},
+    }
+    await tick(hass, freezer, 3601)
+    assert state(hass, "index_ar_buc") == "1526"
+    assert hass.states.get("sensor.e_bloc_ro_index_ar_buc").attributes["Luna index"] == "2026-12"
 
 
 async def test_reordered_meters_do_not_swap(hass, server, freezer):
